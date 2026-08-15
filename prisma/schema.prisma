@@ -1,0 +1,105 @@
+// snacking (간식왕) — Prisma Schema
+// v0.1 · 최소 셋업 (로컬 SQLite 개발용)
+// 프로덕션 이전 시 provider = "postgresql" 로 변경 · DATAMODEL.md 참고
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ═══════════════════════════════════════ USER (관리자) ═══════════════════════════════════════
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  passwordHash String
+  name         String
+  phone        String?
+  role         String   @default("STAFF") // OWNER | STAFF | BONGJUN
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+// ═══════════════════════════════════════ QUOTE (견적 문의 · 사이트 핵심) ═══════════════════════════════════════
+model Quote {
+  id                Int      @id @default(autoincrement())
+  code              String   @unique // "Q-YYYYMMDD-XXXX"
+
+  // 담당자
+  organizationName  String
+  contactName       String
+  phone             String
+  email             String?
+  needsTaxInvoice   Boolean  @default(false)
+
+  // 행사
+  eventType         String   // free text · 12 categories
+  eventDate         DateTime
+  eventEndDate      DateTime?
+  province          String?
+  city              String?
+  addressDetail     String?
+  guestRange        String   // UP_TO_50 | R_50_200 | R_200_500 | OVER_500
+  budgetRange       String   @default("NEGOTIABLE")
+
+  // 관심 (JSON 문자열, SQLite 배열 미지원 대체)
+  menusJson         String   @default("[]") // string[] 직렬화
+  equipmentJson     String   @default("[]")
+  memo              String?
+
+  // 관리
+  status            String   @default("NEW") // NEW | CONTACTED | QUOTED | CONFIRMED | DONE | LOST | CANCELLED
+  assigneeId        Int?
+  paymentStatus     String   @default("NONE") // NONE | DEPOSIT_PAID | FULLY_PAID | REFUNDED
+  finalAmount       Int?
+
+  events            QuoteEvent[]
+  notes             QuoteNote[]
+
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([status, createdAt])
+  @@index([phone])
+  @@index([eventDate])
+}
+
+model QuoteEvent {
+  id         Int      @id @default(autoincrement())
+  quoteId    Int
+  quote      Quote    @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  fromStatus String?
+  toStatus   String
+  memo       String?
+  actorId    Int?
+  createdAt  DateTime @default(now())
+}
+
+model QuoteNote {
+  id        Int      @id @default(autoincrement())
+  quoteId   Int
+  quote     Quote    @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  authorId  Int?
+  body      String
+  createdAt DateTime @default(now())
+}
+
+// ═══════════════════════════════════════ SETTING (system settings) ═══════════════════════════════════════
+model Setting {
+  key       String   @id
+  valueJson String   // JSON serialized
+  updatedAt DateTime @updatedAt
+}
+
+// TODO (다음 세션):
+// - Menu, MenuCategory, MenuImage
+// - Equipment, EquipmentCategory
+// - EventType (테이블화)
+// - Album, AlbumImage, Review
+// - JournalPost, Banner
+// - NotifyTemplate, NotifyLog
+// PostgreSQL 이전 시 String[], Json, enum 정식 타입 사용
