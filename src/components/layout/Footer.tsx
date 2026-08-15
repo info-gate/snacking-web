@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { BRAND, FOOTER_LINKS } from "@/lib/brand";
+import { assetPath } from "@/lib/paths";
 
 export function Footer() {
   return (
@@ -9,7 +10,7 @@ export function Footer() {
         <div className="grid md:grid-cols-12 gap-8 mb-10">
           <div className="md:col-span-5">
             <div className="flex items-center gap-2.5 mb-5">
-              <Image src="/images/logo.png" alt="간식왕" width={40} height={40} className="h-10 w-auto bg-white p-1 rounded-lg" />
+              <Image src={assetPath("/images/logo.png")} alt="간식왕" width={40} height={40} className="h-10 w-auto bg-white p-1 rounded-lg" />
               <div className="font-display font-black text-xl">{BRAND.name}</div>
             </div>
             <p className="font-display italic text-lg md:text-xl leading-tight text-white/90 max-w-md">

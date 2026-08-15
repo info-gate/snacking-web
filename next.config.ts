@@ -7,7 +7,6 @@ import type { NextConfig } from "next";
  * 최종 서버: https://snacking.wowpia.kr/ (Cloudflare Tunnel → localhost:7030)
  */
 
-const isProd = process.env.NODE_ENV === "production";
 const isGhPages = process.env.DEPLOY_TARGET === "gh-pages";
 
 const nextConfig: NextConfig = {
@@ -18,6 +17,11 @@ const nextConfig: NextConfig = {
     assetPrefix: "/snacking-web/",
     trailingSlash: true,
   }),
+
+  // Expose basePath at runtime for asset URL prefixing
+  env: {
+    NEXT_PUBLIC_BASE_PATH: isGhPages ? "/snacking-web" : "",
+  },
 
   images: {
     // Static export 시 최적화 불가

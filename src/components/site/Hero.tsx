@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { FileText, Phone, CheckCircle2, Clock4, Receipt } from "lucide-react";
 import { BRAND } from "@/lib/brand";
+import { assetPath } from "@/lib/paths";
 
 export function Hero() {
   return (
@@ -70,7 +71,7 @@ export function Hero() {
             </div>
             <div className="relative flex flex-col items-center">
               <Image
-                src="/images/logo.png"
+                src={assetPath("/images/logo.png")}
                 alt="간식왕 SNACKING"
                 width={260}
                 height={260}

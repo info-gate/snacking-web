@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { BRAND } from "@/lib/brand";
+import { assetPath } from "@/lib/paths";
 
 export const metadata: Metadata = {
   title: {
@@ -24,8 +25,8 @@ export const metadata: Metadata = {
     type: "website",
   },
   icons: {
-    icon: "/images/logo.png",
-    apple: "/images/logo.png",
+    icon: assetPath("/images/logo.png"),
+    apple: assetPath("/images/logo.png"),
   },
 };
 
